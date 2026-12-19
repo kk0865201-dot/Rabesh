@@ -231,7 +231,7 @@ Rabesh/
 | **MySQL Community Server** | **8.4 LTS** | Database | [dev.mysql.com/downloads/mysql](https://dev.mysql.com/downloads/mysql/). During setup choose *Development Computer*, port 3306, Windows service, startup type *Manual*. |
 | **Node.js** | 22 or later (24 LTS recommended) | Building the panel's CSS and JavaScript | [nodejs.org](https://nodejs.org/) |
 | **Flutter** | latest stable | Mobile app | [docs.flutter.dev](https://docs.flutter.dev/get-started/install/windows/mobile) |
-| **Android Studio** | latest | Android SDK and emulator. Create an emulator with a **Google Play** system image, which FCM push notifications need. | [developer.android.com/studio](https://developer.android.com/studio) |
+| **Android Studio** | latest | Android SDK and emulator. Create an emulator with a **Google Play** system image, which FCM push notifications need. A small screen (720 × 1280) keeps it light. | [developer.android.com/studio](https://developer.android.com/studio) |
 | **Git** | 2.40 or later | Version control | [git-scm.com](https://git-scm.com/) |
 | **Firebase CLI** and **FlutterFire CLI** | latest | Connecting the app to Firebase | `npm install -g firebase-tools`, then `dart pub global activate flutterfire_cli` |
 | HeidiSQL *(optional)* | latest | Viewing the database | [heidisql.com](https://www.heidisql.com/) |
@@ -504,7 +504,23 @@ MySQL isn't running. Start it with `net start MySQL84` (administrator) or from *
 <details>
 <summary><b>The emulator is slow, or the laptop runs out of memory</b></summary>
 
-Close heavy apps (games, Discord, BlueStacks). Use an emulator with 2 GB of RAM, keep Android Studio closed while the emulator runs (start it with `flutter emulators --launch`), or use a real phone.
+Close heavy apps (games, Discord, BlueStacks). Use a small emulator (720 × 1280), keep Android Studio closed while it runs (start it with `flutter emulators --launch`), or use a real phone.
+
+If Android stops the app for lack of memory, turn off the preinstalled apps the project doesn't use (`pm enable` turns one back on):
+
+```powershell
+adb shell pm disable-user --user 0 com.google.android.youtube
+adb shell pm disable-user --user 0 com.google.android.apps.youtube.music
+adb shell pm disable-user --user 0 com.google.android.apps.photos
+adb shell pm disable-user --user 0 com.google.android.gm
+adb shell pm disable-user --user 0 com.google.android.apps.messaging
+adb shell pm disable-user --user 0 com.google.android.apps.docs
+adb shell pm disable-user --user 0 com.google.android.calendar
+adb shell pm disable-user --user 0 com.google.android.apps.wellbeing
+adb shell pm disable-user --user 0 com.google.android.tts
+adb shell pm disable-user --user 0 com.google.android.googlequicksearchbox
+adb reboot
+```
 
 </details>
 
