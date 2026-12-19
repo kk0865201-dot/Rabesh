@@ -1,0 +1,7 @@
+{
+  "API_URL": "http://<laptop-IP>:8000",
+  "WS_HOST": "<laptop-IP>",
+  "WS_PORT": "8080",
+  "WS_SCHEME": "ws",
+  "WS_KEY": "<REVERB_APP_KEY from backend/.env>"
+}

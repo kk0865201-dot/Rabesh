@@ -1,0 +1,32 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+firebase-service-account*.json
+mobile/rabesh_app/env/*.json
+!mobile/rabesh_app/env/*.example.json
+mobile/rabesh_app/android/app/google-services.json
+*.jks
+*.keystore
+
+# Dependencies and build output
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+
+# Uploaded photos and database backups
+backend/storage/app/public/*
+!backend/storage/app/public/.gitignore
+backups/
+
+# Editors and system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*
+
+# Local Claude Code settings
+.claude/
