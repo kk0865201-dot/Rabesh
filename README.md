@@ -231,7 +231,7 @@ Rabesh/
 | **MySQL Community Server** | **8.4 LTS** | Database | [dev.mysql.com/downloads/mysql](https://dev.mysql.com/downloads/mysql/). During setup choose *Development Computer*, port 3306, Windows service, startup type *Manual*. |
 | **Node.js** | 22 or later (24 LTS recommended) | Building the panel's CSS and JavaScript | [nodejs.org](https://nodejs.org/) |
 | **Flutter** | latest stable | Mobile app | [docs.flutter.dev](https://docs.flutter.dev/get-started/install/windows/mobile) |
-| **Android Studio** | latest | Android SDK and emulator. Create an emulator with a **Google Play** system image, which FCM push notifications need. A small screen (720 × 1280) keeps it light. | [developer.android.com/studio](https://developer.android.com/studio) |
+| **Android Studio** | latest | Android SDK and emulator. Create an emulator with a **Google APIs** system image (FCM push notifications need its Google services). Android 13 on a small screen is light: see [Troubleshooting](#troubleshooting-and-faq). | [developer.android.com/studio](https://developer.android.com/studio) |
 | **Git** | 2.40 or later | Version control | [git-scm.com](https://git-scm.com/) |
 | **Firebase CLI** and **FlutterFire CLI** | latest | Connecting the app to Firebase | `npm install -g firebase-tools`, then `dart pub global activate flutterfire_cli` |
 | HeidiSQL *(optional)* | latest | Viewing the database | [heidisql.com](https://www.heidisql.com/) |
@@ -477,7 +477,7 @@ To remove the second screen, open the emulator's *Extended controls → Displays
 <details>
 <summary><b>No push notifications arrive</b></summary>
 
-- The emulator must use a system image **with Google Play** (it has the Play Store icon in the Device Manager).
+- The emulator must use a **Google APIs** or **Google Play** system image. A plain Android (AOSP) image has no Google services.
 - On Android 13 and later, allow notifications when the app asks.
 - The laptop needs internet access, because Firebase is an online service.
 - Check that `FIREBASE_CREDENTIALS` points to the service-account file, and that the user logged in after Firebase was set up.
@@ -504,22 +504,15 @@ MySQL isn't running. Start it with `net start MySQL84` (administrator) or from *
 <details>
 <summary><b>The emulator is slow, or the laptop runs out of memory</b></summary>
 
-Close heavy apps (games, Discord, BlueStacks). Use a small emulator (720 × 1280), keep Android Studio closed while it runs (start it with `flutter emulators --launch`), or use a real phone.
+Close heavy apps (games, Discord, BlueStacks) and keep Android Studio closed while the emulator runs (start it with `flutter emulators --launch`), or use a real phone.
 
-If Android stops the app for lack of memory, turn off the preinstalled apps the project doesn't use (`pm enable` turns one back on):
+The project is developed on a light emulator: Android 13 with Google APIs (no Play Store) and a 720 × 1280 screen. To create the same one (the tools are in `Android\Sdk\cmdline-tools\latest\bin`):
 
 ```powershell
-adb shell pm disable-user --user 0 com.google.android.youtube
-adb shell pm disable-user --user 0 com.google.android.apps.youtube.music
-adb shell pm disable-user --user 0 com.google.android.apps.photos
-adb shell pm disable-user --user 0 com.google.android.gm
-adb shell pm disable-user --user 0 com.google.android.apps.messaging
-adb shell pm disable-user --user 0 com.google.android.apps.docs
-adb shell pm disable-user --user 0 com.google.android.calendar
-adb shell pm disable-user --user 0 com.google.android.apps.wellbeing
-adb shell pm disable-user --user 0 com.google.android.tts
-adb shell pm disable-user --user 0 com.google.android.googlequicksearchbox
-adb reboot
+sdkmanager "system-images;android-33;google_apis;x86_64"
+```
+```powershell
+avdmanager create avd -n Rabesh_Light -k "system-images;android-33;google_apis;x86_64" -d small_phone
 ```
 
 </details>
