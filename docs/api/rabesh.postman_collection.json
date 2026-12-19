@@ -10,8 +10,8 @@
     ],
     "info": {
         "name": "Rabesh API Documentation",
-        "_postman_id": "464a4f2b-9e60-4bc3-984d-eb4dc86ef911",
-        "description": "",
+        "_postman_id": "e5da103c-97b1-4a21-b46a-35ee74494e43",
+        "description": "Used car parts marketplace for Libya.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
     "item": [
@@ -277,7 +277,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"make\":\"architecto\",\"model\":\"architecto\",\"year\":16,\"engine\":\"architecto\",\"trim\":\"architecto\",\"fuel_type\":\"diesel\",\"category_id\":16}"
+                            "raw": "{\"make\":\"architecto\",\"model\":\"architecto\",\"year\":16,\"engine\":\"architecto\",\"trim\":\"architecto\",\"fuel_type\":\"electric\",\"category_id\":16}"
                         },
                         "description": "Ordered by merchant rating, then price."
                     },
@@ -512,7 +512,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"history\":true}"
+                            "raw": "{\"history\":false}"
                         },
                         "description": "Open tasks by default; history=1 lists finished ones."
                     },
@@ -681,7 +681,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"is_available\":false}"
+                            "raw": "{\"is_available\":true}"
                         },
                         "description": ""
                     },
