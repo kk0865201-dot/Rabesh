@@ -8,6 +8,9 @@ return [
     // Password given to the seeded demo accounts. Never written in the repository.
     'demo_password' => env('DEMO_PASSWORD'),
 
+    // Times are stored in UTC and shown in this zone.
+    'timezone' => 'Africa/Tripoli',
+
     'sms_driver' => env('SMS_DRIVER', 'log'),
 
     'max_photos_per_part' => 8,

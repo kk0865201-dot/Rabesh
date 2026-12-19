@@ -17,6 +17,13 @@ abstract class TestCase extends BaseTestCase
 
     private int $sequence = 0;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Pages are tested without the built front-end files.
+        $this->withoutVite();
+    }
+
     protected function makeUser(Role $role, array $attributes = []): User
     {
         $n = ++$this->sequence;

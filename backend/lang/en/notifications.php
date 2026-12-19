@@ -10,4 +10,6 @@ return [
     'new_message' => 'You have a new message.',
     'merchant_approved' => 'Your store has been verified. You can now publish parts.',
     'merchant_rejected' => 'Your store was not approved: :reason',
+    'account_suspended' => 'Your account was suspended: :reason',
+    'listing_suspended' => 'Your listing ":name" was suspended: :reason',
 ];

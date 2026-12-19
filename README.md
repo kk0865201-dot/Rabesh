@@ -23,9 +23,9 @@
 >
 > | Phase | Scope | Status |
 > |---|---|---|
-> | 1 | Foundation and README | 🟡 In progress |
-> | 2 | Database and backend API | ⚪ Planned |
-> | 3 | Web dashboards and local run setup | ⚪ Planned |
+> | 1 | Foundation and README | ✅ Done (`v0.1`) |
+> | 2 | Database and backend API | ✅ Done (`v0.2`) |
+> | 3 | Web dashboards and local run setup | ✅ Done (`v0.3`) |
 > | 4 | Mobile app | ⚪ Planned |
 > | 5 | Firebase and end-to-end integration | ⚪ Planned |
 > | 6 | Testing, final release and handover | ⚪ Planned |
@@ -328,14 +328,18 @@ The Android emulator reaches the laptop at `10.0.2.2`.
 .\scripts\start-dev.ps1
 ```
 
-The script checks that MySQL is running, opens a window for Laravel (port 8000) and one for Reverb (port 8080), starts the Android emulator, and opens <http://localhost:8000/health>.
+The script checks that MySQL is running (and offers to start it), opens a window for Laravel on port 8000 and opens <http://localhost:8000/health>. Add `-Emulator` to start the Android emulator too. A second window for Reverb (live chat, port 8080) is added in Phase 5.
+
+Build the panel once before the first start (`npm install; npm run build` in `backend`), and again after changing its CSS or JavaScript.
+
+**Photo uploads:** PHP allows only 2 MB per file by default. The script raises the limit to 6 MB with `backend\php\rabesh.ini`; if you start the server by hand, set the same first, as in the table below.
 
 **Or start each part by hand:**
 
 | Part | Command (in its own terminal) | Address |
 |---|---|---|
 | MySQL | `net start MySQL84` (administrator) | `localhost:3306` |
-| Laravel: API and panels | `cd backend; php artisan serve --host=0.0.0.0 --port=8000` | <http://localhost:8000> |
+| Laravel: API and panels | `cd backend; $env:PHP_INI_SCAN_DIR = ";$PWD\php"; php artisan serve --no-reload --host=0.0.0.0 --port=8000` | <http://localhost:8000> |
 | Reverb: live chat | `cd backend; php artisan reverb:start --host=0.0.0.0 --port=8080` | `ws://localhost:8080` |
 | Vite (only while editing the panel's CSS or JavaScript) | `cd backend; npm run dev` | `localhost:5173` |
 | Android emulator | `flutter emulators --launch <emulator-name>` | – |
@@ -368,7 +372,7 @@ Open the **merchant panel** at <http://localhost:8000/merchant> and the **admin 
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `mysql`, `127.0.0.1`, `3306` | MySQL connection |
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `rabesh`, `rabesh`, *(your password)* | MySQL database and user |
 | `FILESYSTEM_DISK` | `public` | Photos are saved in `storage/app/public` |
-| `SESSION_DRIVER` / `CACHE_STORE` / `QUEUE_CONNECTION` | `cookie` / `file` / `sync` | No extra tables or worker process needed |
+| `SESSION_DRIVER` / `CACHE_STORE` / `QUEUE_CONNECTION` | `file` / `file` / `sync` | No extra tables or worker process needed |
 | `BROADCAST_CONNECTION` | `reverb` | Live chat and panel notifications |
 | `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` | random strings (set by `install:broadcasting`) | Reverb credentials |
 | `REVERB_SERVER_HOST` / `REVERB_SERVER_PORT` | `0.0.0.0` / `8080` | Where Reverb listens |
@@ -424,7 +428,7 @@ GitHub Actions runs both suites on every pull request. The manual test cases (TC
 .\scripts\backup-db.ps1
 ```
 
-This saves `backups\rabesh-YYYYMMDD-HHmm.sql` and keeps the last 30 files. The `backups\` folder is not committed. To restore a backup into an empty database:
+This saves `backups\rabesh-YYYYMMDD-HHmm.sql`, using the database settings in `backend\.env`, and keeps the last 30 files. The script's header shows how to run it every day with Task Scheduler. The `backups\` folder is not committed. To restore a backup into an empty database:
 
 ```powershell
 cmd /c "mysql -u rabesh -p rabesh < backups\rabesh-20270128-1800.sql"

@@ -38,5 +38,10 @@ jobs:
           php-version: '8.4'
           extensions: pdo_mysql, intl, bcmath, gd
       - run: composer install --no-interaction --prefer-dist
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      # The panel's CSS and JavaScript must build.
+      - run: npm ci && npm run build
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan test

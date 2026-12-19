@@ -31,4 +31,13 @@ return [
     'PART_IN_OPEN_ORDER' => 'This part is in an open order, so it cannot be changed now.',
     'MERCHANT_HAS_OPEN_ORDERS' => 'This merchant has open orders. Resolve them first.',
     'ACCOUNT_HAS_OPEN_ORDERS' => 'This account has open orders. It can be deleted after they are completed.',
+    'WRONG_ROLE_WEB' => 'Customers and delivery drivers use the mobile app.',
+    'LISTING_SUSPENDED' => 'The administrator suspended this listing.',
+    'CATEGORY_IN_USE' => 'This category has parts, so it cannot be deleted.',
+    'VEHICLE_IN_USE' => 'Parts are linked to this vehicle, so it cannot be changed or deleted.',
+    'VEHICLE_EXISTS' => 'This vehicle is already in the list.',
+    'CANNOT_SUSPEND_ADMIN' => 'Administrator accounts cannot be suspended.',
+    'DRIVER_HAS_ACTIVE_DELIVERY' => 'This driver has parts on the way. Finish or return them first.',
+    'NOT_PENDING_MERCHANT' => 'This account is not a merchant waiting for verification.',
+    'UPLOAD_TOO_LARGE' => 'The photos are too large. Each must be 5 MB or less.',
 ];

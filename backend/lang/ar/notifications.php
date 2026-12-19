@@ -10,4 +10,6 @@ return [
     'new_message' => 'لديك رسالة جديدة.',
     'merchant_approved' => 'تم التحقق من متجرك. يمكنك الآن نشر القطع.',
     'merchant_rejected' => 'لم تتم الموافقة على متجرك: :reason',
+    'account_suspended' => 'تم إيقاف حسابك: :reason',
+    'listing_suspended' => 'تم إيقاف إعلانك ":name": :reason',
 ];

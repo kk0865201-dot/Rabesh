@@ -35,28 +35,38 @@ class ListingService
         });
     }
 
-    public function update(Part $part, array $data, array $vehicleIds, array $newPhotos = []): Part
+    /** @param  list<int>  $removePhotoIds  photos of this part to delete */
+    public function update(Part $part, array $data, array $vehicleIds, array $newPhotos = [], array $removePhotoIds = []): Part
     {
-        $this->assertNotInOpenOrder($part);
-        $this->checkCounts($part->photos()->count() + count($newPhotos), $vehicleIds);
+        $this->assertEditable($part);
+        $removed = $part->photos()->whereKey($removePhotoIds)->get();
+        $this->checkCounts($part->photos()->count() - $removed->count() + count($newPhotos), $vehicleIds);
 
-        return DB::transaction(function () use ($part, $data, $vehicleIds, $newPhotos) {
+        DB::transaction(function () use ($part, $data, $vehicleIds, $newPhotos, $removed) {
             $part->update($data);
+            $removed->each->delete();
             $this->addPhotos($part, $newPhotos);
             $part->vehicles()->sync($vehicleIds);
-
-            return $part;
         });
+        // Files go only after the database agreed.
+        $removed->each(fn ($photo) => $this->images->delete($photo->file_path));
+
+        return $part;
     }
 
     public function withdraw(Part $part): void
     {
-        $this->assertNotInOpenOrder($part);
+        $this->assertEditable($part);
         $part->update(['status' => PartStatus::Withdrawn]);
     }
 
-    private function assertNotInOpenOrder(Part $part): void
+    private function assertEditable(Part $part): void
     {
+        // Only the Administrator brings a suspended listing back (FR-12.3).
+        if ($part->status === PartStatus::Suspended) {
+            throw new ApiException('LISTING_SUSPENDED');
+        }
+
         $open = array_map(fn (OrderStatus $s) => $s->value, OrderStatus::open());
 
         if ($part->orderItems()->whereHas('order', fn ($q) => $q->whereIn('status', $open))->exists()) {
