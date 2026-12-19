@@ -6,11 +6,12 @@
 
 سوق قطع غيار السيارات المستعملة في ليبيا: ابحث عن القطعة المناسبة لسيارتك، واسأل التاجر، وادفع عند الاستلام.
 
+[![Backend CI](https://github.com/kk0865201-dot/Rabesh/actions/workflows/backend.yml/badge.svg)](https://github.com/kk0865201-dot/Rabesh/actions/workflows/backend.yml)
 [![Mobile CI](https://github.com/kk0865201-dot/Rabesh/actions/workflows/mobile.yml/badge.svg)](https://github.com/kk0865201-dot/Rabesh/actions/workflows/mobile.yml)
-[![Backend CI](https://github.com/kk0865201-dot/Rabesh-Dashboard/actions/workflows/backend.yml/badge.svg)](https://github.com/kk0865201-dot/Rabesh-Dashboard/actions/workflows/backend.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
 ![Languages](https://img.shields.io/badge/UI-Arabic%20%7C%20English-F5A524)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -18,16 +19,16 @@
 
 ---
 
-> **Project status:** in development. This is a Software Engineering capstone project, built in six phases.
+> **Project status:** in development. This is a Software Engineering capstone project, built in six phases. **The whole system runs locally on one Windows laptop**: backend, database, web panels and the Android emulator.
 >
 > | Phase | Scope | Status |
 > |---|---|---|
 > | 1 | Foundation and README | 🟡 In progress |
 > | 2 | Database and backend API | ⚪ Planned |
-> | 3 | Web dashboards and first deployment | ⚪ Planned |
+> | 3 | Web dashboards and local run setup | ⚪ Planned |
 > | 4 | Mobile app | ⚪ Planned |
 > | 5 | Firebase and end-to-end integration | ⚪ Planned |
-> | 6 | Testing, final deployment and handover | ⚪ Planned |
+> | 6 | Testing, final release and handover | ⚪ Planned |
 
 ## Table of contents
 
@@ -37,18 +38,19 @@
 4. [Architecture](#architecture)
 5. [Tech stack](#tech-stack)
 6. [Repository structure](#repository-structure)
-7. [Prerequisites](#prerequisites)
+7. [Prerequisites (Windows)](#prerequisites-windows)
 8. [Getting started](#getting-started)
-9. [Environment variables](#environment-variables)
-10. [Demo accounts](#demo-accounts)
-11. [Running the tests](#running-the-tests)
-12. [Deployment](#deployment)
-13. [API reference](#api-reference)
-14. [Troubleshooting and FAQ](#troubleshooting-and-faq)
-15. [Roadmap and out of scope](#roadmap-and-out-of-scope)
-16. [Contributing](#contributing)
-17. [License](#license)
-18. [Acknowledgements](#acknowledgements)
+9. [Running everything on the laptop](#running-everything-on-the-laptop)
+10. [Environment variables](#environment-variables)
+11. [Demo accounts](#demo-accounts)
+12. [Running the tests](#running-the-tests)
+13. [Backups](#backups)
+14. [API reference](#api-reference)
+15. [Troubleshooting and FAQ](#troubleshooting-and-faq)
+16. [Roadmap and out of scope](#roadmap-and-out-of-scope)
+17. [Contributing](#contributing)
+18. [License](#license)
+19. [Acknowledgements](#acknowledgements)
 
 ---
 
@@ -66,7 +68,7 @@ The system has **two front-ends for four roles**, served by **one backend and on
 
 | Front-end | Used by |
 |---|---|
-| **Rabesh mobile app** (Flutter) | Customer, Delivery Driver. One app that opens the customer or the driver screens depending on who logs in |
+| **Rabesh mobile app** (Flutter, Android) | Customer, Delivery Driver. One app that opens the customer or the driver screens depending on who logs in |
 | **Rabesh web control panel** (Laravel Blade) | Merchant, Administrator |
 
 Both front-ends are in **Arabic (default, right to left) and English (left to right)**, and the user can switch at any time.
@@ -134,33 +136,35 @@ The use-case numbers (UC-xx) follow the project's Software Requirements Specific
 
 ## Architecture
 
+Everything runs on **one Windows laptop**. Only push notifications (Firebase) and Google Maps need the internet.
+
 ```mermaid
 flowchart LR
-  subgraph Laptop["Developer laptop"]
-    APP["Rabesh mobile app<br/>Flutter, Android emulator or phone"]
+  subgraph Laptop["Development laptop, Windows 11"]
+    EDGE["Microsoft Edge<br/>merchant and admin panels"]
+    EMU["Android emulator<br/>Rabesh app"]
+    LARAVEL["Laravel 12, PHP 8.4<br/>REST API and Blade panels<br/>port 8000"]
+    REVERB["Laravel Reverb<br/>WebSocket, port 8080"]
+    DB[("MySQL 8.4<br/>port 3306")]
+    FILES["storage/app/public<br/>part and chat photos"]
+    EDGE -- "HTTP and WS, localhost" --> LARAVEL
+    EDGE -- "WS" --> REVERB
+    EMU -- "HTTP, 10.0.2.2" --> LARAVEL
+    EMU -- "WS, 10.0.2.2" --> REVERB
+    LARAVEL --> DB
+    LARAVEL --> FILES
+    LARAVEL -- "broadcast" --> REVERB
   end
-  subgraph Render["Render web service, Docker"]
-    NGINX["Nginx"]
-    LARAVEL["Laravel 12<br/>REST API and Blade panels"]
-    REVERB["Laravel Reverb<br/>WebSocket"]
-    NGINX --> LARAVEL
-    NGINX --> REVERB
-  end
-  BROWSER["Merchant and admin<br/>web browser"]
-  DB[("TiDB Cloud Starter<br/>MySQL-compatible")]
-  CLOUD["Cloudinary<br/>part and chat photos"]
+  PHONE["Real phone, optional<br/>same Wi-Fi"]
   FCM["Firebase Cloud Messaging"]
-  MAPS["Google Maps app"]
-  APP -- "HTTPS REST and WSS" --> NGINX
-  BROWSER -- "HTTPS and WSS" --> NGINX
-  LARAVEL -- "TLS 4000" --> DB
-  LARAVEL -- "HTTPS upload" --> CLOUD
-  LARAVEL -- "HTTP v1" --> FCM
-  FCM -- "push" --> APP
-  APP -- "directions link" --> MAPS
+  MAPS["Google Maps"]
+  PHONE -. "HTTP and WS, laptop IP" .-> LARAVEL
+  LARAVEL -- "HTTPS, internet" --> FCM
+  FCM -- "push" --> EMU
+  EMU -- "directions link" --> MAPS
 ```
 
-**How the panel and the app share data:** there is one Laravel backend and one database. Every action, whether a merchant accepting an order in the panel or a driver confirming a delivery in the app, goes through the same service layer into the same database. Everyone therefore sees the same state, and the server enforces every rule (roles, ownership, order status changes, stock).
+**How the panel and the app share data:** there is one Laravel backend and one MySQL database. Every action, whether a merchant accepting an order in the panel or a driver confirming a delivery in the app, goes through the same service layer into the same database. Everyone therefore sees the same state, and the server enforces every rule (roles, ownership, order status changes, stock).
 
 **One app, two roles:** after login, the app opens the section for the account's role.
 
@@ -184,34 +188,27 @@ The full design is in [`docs/milestones/`](docs/milestones/): the SRS (Milestone
 | Layer | Technology |
 |---|---|
 | Mobile app | Flutter (Dart), Provider, go_router, Dio, flutter_secure_storage, `intl` and `flutter_localizations` |
-| Backend and REST API | Laravel 12 on PHP 8.2, Laravel Sanctum (token authentication), service layer |
+| Backend and REST API | Laravel 12 on PHP 8.4 (from Laravel Herd), Laravel Sanctum (token authentication), service layer |
 | Web control panel | Laravel Blade, Tailwind CSS, Alpine.js, Chart.js |
 | Real-time chat | Laravel Reverb (WebSocket), Laravel Echo on the panel, `dart_pusher_channels` in the app |
-| Database | MySQL 8.0 (local), TiDB Cloud Starter (MySQL-compatible, hosted) |
+| Database | MySQL 8.4 LTS, on the laptop |
+| Photo storage | Laravel `public` disk (`backend/storage/app/public`) |
 | Push notifications | Firebase Cloud Messaging (HTTP v1) |
-| Photo storage | Cloudinary |
 | Maps | Google Maps directions link (no API key) |
-| Hosting | Render (Docker web service) |
 | API documentation | Scribe and a Postman collection |
-| CI | GitHub Actions |
+| CI | GitHub Actions (runs the tests on GitHub) |
 
 ## Repository structure
 
-The project uses **two repositories**:
-
-| Repository | Contents |
-|---|---|
-| **Rabesh** (this one) | The whole project: mobile app, documentation, database design, and the backend as a submodule |
-| [**Rabesh-Dashboard**](https://github.com/kk0865201-dot/Rabesh-Dashboard) | The Laravel backend: REST API plus the merchant and admin panels. Render deploys this repository. |
-
 ```
 Rabesh/
-├── backend/               ← git submodule → Rabesh-Dashboard
+├── backend/               ← Laravel 12: REST API, merchant and admin panels, Reverb
 ├── mobile/rabesh_app/     ← one Flutter app for customers and drivers
-│   ├── lib/core/          ← config, theme, API client, router, locale
-│   ├── lib/l10n/          ← app_ar.arb, app_en.arb
-│   ├── lib/shells/        ← customer_shell.dart, driver_shell.dart
-│   └── lib/features/      ← auth, vehicle_search, catalogue, cart, orders, consultations, driver, ...
+│   ├── env/               ← emulator.example.json, phone.example.json
+│   └── lib/               ← core/, l10n/ (app_ar.arb, app_en.arb), shells/, features/
+├── scripts/
+│   ├── start-dev.ps1      ← starts MySQL check, Laravel, Reverb and the emulator
+│   └── backup-db.ps1      ← dumps the database into backups/
 ├── docs/
 │   ├── milestones/        ← Milestone 1, 2 and 3 documents
 │   ├── diagrams/          ← UML and ERD images
@@ -221,114 +218,95 @@ Rabesh/
 │   ├── screenshots/
 │   └── design-system.md
 ├── database/              ← ERD and data dictionary
-├── .github/               ← CI workflow, issue and pull request templates
+├── .github/workflows/     ← backend.yml, mobile.yml
 ├── LICENSE
 └── README.md
 ```
 
-> **Working with the submodule:** changes to the backend are committed **inside `backend/`** and pushed to Rabesh-Dashboard first. Then, in the Rabesh root, commit the updated pointer: `git add backend`, then `git commit -m "chore: update backend"`.
+## Prerequisites (Windows)
 
-## Prerequisites
+| Tool | Version | Used for | Get it |
+|---|---|---|---|
+| **Laravel Herd** | latest | PHP 8.4 and Composer 2 (with every PHP extension the project needs) | [herd.laravel.com](https://herd.laravel.com/windows) |
+| **MySQL Community Server** | **8.4 LTS** | Database | [dev.mysql.com/downloads/mysql](https://dev.mysql.com/downloads/mysql/). During setup choose *Development Computer*, port 3306, Windows service, startup type *Manual*. |
+| **Node.js** | 22 or later (24 LTS recommended) | Building the panel's CSS and JavaScript | [nodejs.org](https://nodejs.org/) |
+| **Flutter** | latest stable | Mobile app | [docs.flutter.dev](https://docs.flutter.dev/get-started/install/windows/mobile) |
+| **Android Studio** | latest | Android SDK and emulator. Create an emulator with a **Google Play** system image, which FCM push notifications need. | [developer.android.com/studio](https://developer.android.com/studio) |
+| **Git** | 2.40 or later | Version control | [git-scm.com](https://git-scm.com/) |
+| **Firebase CLI** and **FlutterFire CLI** | latest | Connecting the app to Firebase | `npm install -g firebase-tools`, then `dart pub global activate flutterfire_cli` |
+| HeidiSQL *(optional)* | latest | Viewing the database | [heidisql.com](https://www.heidisql.com/) |
+| VS Code *(recommended)* | latest | Editor. Extensions: Flutter, Dart, Laravel, PHP Intelephense, Tailwind CSS IntelliSense | [code.visualstudio.com](https://code.visualstudio.com/) |
 
-| Tool | Version | Used for |
-|---|---|---|
-| Git | 2.40 or later | Cloning with submodules |
-| PHP | 8.2 or later, with the `pdo_mysql`, `bcmath`, `intl`, `mbstring` and `openssl` extensions | Backend |
-| Composer | 2.x | PHP dependencies |
-| Node.js | 20 LTS | Building the panel's CSS and JavaScript |
-| MySQL | 8.0 or later | Local database |
-| Flutter | latest stable | Mobile app |
-| Android Studio | latest, with an emulator image **that includes Google Play** | Running the app and receiving push notifications |
-| Docker Desktop | latest (optional) | Testing the production image locally |
-| Firebase CLI and FlutterFire CLI | latest | Connecting the app to Firebase |
+Then run:
 
-Run `flutter doctor` and fix anything it reports before continuing.
+```powershell
+flutter doctor --android-licenses
+flutter doctor
+```
+
+The Android items must show ✓. Warnings about **Chrome** and **Visual Studio** can be ignored, because they are only needed for Flutter's web and Windows desktop targets.
+
+**Hardware:** 16 GB of RAM is enough if heavy apps (games, other Android emulators such as BlueStacks) are closed while the Android emulator runs.
 
 ## Getting started
 
 ### 1. Clone the project
 
-```bash
-git clone --recurse-submodules https://github.com/kk0865201-dot/Rabesh.git
+```powershell
+git clone https://github.com/kk0865201-dot/Rabesh.git
 cd Rabesh
 ```
 
-If you cloned without `--recurse-submodules`, run `git submodule update --init`.
-
 ### 2. Database
 
-Create an empty local database:
+Start MySQL (an administrator PowerShell: `net start MySQL84`, or *Services → MySQL84 → Start*). Then, in the MySQL client or HeidiSQL:
 
 ```sql
 CREATE DATABASE rabesh CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'rabesh'@'localhost' IDENTIFIED BY '<choose-a-password>';
+GRANT ALL PRIVILEGES ON rabesh.* TO 'rabesh'@'localhost';
+CREATE DATABASE rabesh_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON rabesh_test.* TO 'rabesh'@'localhost';
 ```
 
 ### 3. Backend (Laravel)
 
-```bash
+```powershell
 cd backend
 composer install
-cp .env.example .env
+Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-Edit `.env`: set `DB_DATABASE=rabesh`, `DB_USERNAME`, `DB_PASSWORD` and `DEMO_PASSWORD` (see [Environment variables](#environment-variables)). Then:
+Edit `backend\.env`: set `DB_PASSWORD` (the password chosen above) and `DEMO_PASSWORD` (see [Environment variables](#environment-variables)). Then:
 
-```bash
+```powershell
+php artisan storage:link
 npm install
 npm run build
 php artisan migrate --seed
-php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-In a **second terminal**, start the WebSocket server for the live chat:
-
-```bash
-cd backend
-php artisan reverb:start
-```
-
-The panel is now at <http://localhost:8000>. Log in with one of the [demo accounts](#demo-accounts).
-
-### 4. Cloudinary (photo storage)
-
-1. Create a Cloudinary account and product environment.
-2. Copy the **API environment variable** (`cloudinary://<key>:<secret>@<cloud-name>`) into `CLOUDINARY_URL` in `backend/.env`.
-
-### 5. Firebase (push notifications)
-
-```bash
-npm install -g firebase-tools
-firebase login
-dart pub global activate flutterfire_cli
-```
+### 4. Firebase (push notifications)
 
 1. In the [Firebase console](https://console.firebase.google.com/), create a project (for example `rabesh`).
-2. In `mobile/rabesh_app`, run:
-   ```bash
+2. In `mobile\rabesh_app`, run:
+   ```powershell
+   firebase login
    flutterfire configure --project=<your-firebase-project-id> --platforms=android --android-package-name=ly.rabesh.app
    ```
    This generates `lib/firebase_options.dart` and `android/app/google-services.json`.
-3. For the backend, open *Project settings → Service accounts → Generate new private key*. Base64-encode the downloaded JSON and put it in `FIREBASE_CREDENTIALS_BASE64` in `backend/.env`:
-   ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("path\to\service-account.json"))
-   ```
-   **Never commit the service-account file.** It is listed in `.gitignore`.
+3. For the backend, open *Project settings → Service accounts → Generate new private key*. Save the file **outside the repository**, for example `C:\Users\<you>\.rabesh\firebase-service-account.json`, and set `FIREBASE_CREDENTIALS` in `backend\.env` to that path. **Never commit this file.**
 
-### 6. Mobile app (Flutter)
+### 5. Mobile app (Flutter)
 
-```bash
-cd mobile/rabesh_app
+```powershell
+cd mobile\rabesh_app
 flutter pub get
+Copy-Item env\emulator.example.json env\emulator.json
 ```
 
-The app reads its server addresses from a small JSON file. Copy the example for local development:
-
-```bash
-cp env/local.example.json env/local.json
-```
-
-`env/local.json` (the Android emulator reaches your laptop at `10.0.2.2`):
+Put the value of `REVERB_APP_KEY` from `backend\.env` into `WS_KEY` in `env\emulator.json`:
 
 ```json
 {
@@ -340,46 +318,75 @@ cp env/local.example.json env/local.json
 }
 ```
 
-Run the app:
+The Android emulator reaches the laptop at `10.0.2.2`.
 
-```bash
-flutter run --dart-define-from-file=env/local.json
+## Running everything on the laptop
+
+**One command** (from the repository root):
+
+```powershell
+.\scripts\start-dev.ps1
 ```
 
-To use the deployed backend instead, create `env/render.json` with `"API_URL": "https://<your-render-host>"`, `"WS_HOST": "<your-render-host>"`, `"WS_PORT": "443"` and `"WS_SCHEME": "wss"`, then run `flutter run --dart-define-from-file=env/render.json`.
+The script checks that MySQL is running, opens a window for Laravel (port 8000) and one for Reverb (port 8080), starts the Android emulator, and opens <http://localhost:8000/health>.
 
-> On a **physical phone** connected by USB, use your laptop's local IP address (for example `192.168.1.20`) instead of `10.0.2.2`, with the phone on the same Wi-Fi network.
+**Or start each part by hand:**
+
+| Part | Command (in its own terminal) | Address |
+|---|---|---|
+| MySQL | `net start MySQL84` (administrator) | `localhost:3306` |
+| Laravel: API and panels | `cd backend; php artisan serve --host=0.0.0.0 --port=8000` | <http://localhost:8000> |
+| Reverb: live chat | `cd backend; php artisan reverb:start --host=0.0.0.0 --port=8080` | `ws://localhost:8080` |
+| Vite (only while editing the panel's CSS or JavaScript) | `cd backend; npm run dev` | `localhost:5173` |
+| Android emulator | `flutter emulators --launch <emulator-name>` | – |
+| Rabesh app | `cd mobile\rabesh_app; flutter run --dart-define-from-file=env/emulator.json` | – |
+
+Open the **merchant panel** at <http://localhost:8000/merchant> and the **admin panel** at <http://localhost:8000/admin>. To be logged in as the merchant and the admin at the same time, use a normal Edge window for one and an **InPrivate** window for the other.
+
+> Laravel's `composer run dev` command doesn't work on Windows, because it needs the `pcntl` PHP extension, which Windows doesn't have. Use the script or the separate commands above.
+
+### Using a real phone instead of the emulator
+
+1. Connect the phone and the laptop to the **same Wi-Fi network**, and find the laptop's IP address with `ipconfig` (*IPv4 Address*, for example `192.168.1.20`).
+2. Copy `env\phone.example.json` to `env\phone.json` and put that address in `API_URL` and `WS_HOST`.
+3. Allow the two ports through Windows Firewall. Run this once in an **administrator** PowerShell:
+   ```powershell
+   New-NetFirewallRule -DisplayName "Rabesh dev (8000, 8080)" -Direction Inbound -Protocol TCP -LocalPort 8000,8080 -Profile Private -Action Allow
+   ```
+4. Run `flutter run --dart-define-from-file=env/phone.json`.
 
 ## Environment variables
 
-**Backend (`backend/.env`).** The full list, with comments, is in [`backend/.env.example`](backend/.env.example).
+**Backend (`backend\.env`).** The full list, with comments, is in `backend/.env.example`.
 
-| Variable | Example | Purpose |
+| Variable | Value on the laptop | Purpose |
 |---|---|---|
 | `APP_KEY` | generated by `key:generate` | Encryption key |
-| `APP_URL` | `http://localhost:8000` | Base URL |
-| `APP_LOCALE` / `APP_FALLBACK_LOCALE` | `ar` / `en` | Default language and fallback language |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `127.0.0.1`, `3306`, `rabesh`, … | Database connection (TiDB uses port `4000`) |
-| `MYSQL_ATTR_SSL_CA` | *(empty locally)* | CA certificate path. **Required for TiDB.** |
-| `SESSION_DRIVER` / `CACHE_STORE` / `QUEUE_CONNECTION` | `cookie` / `file` / `sync` | No extra database tables or worker process needed |
+| `APP_URL` | `http://localhost:8000` | Base URL. Photo links are built from each request's own address, so they work from the emulator too. |
+| `APP_DEBUG` | `true` while developing, `false` for the demo | Error details |
+| `APP_LOCALE` / `APP_FALLBACK_LOCALE` | `ar` / `en` | Default and fallback language |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `mysql`, `127.0.0.1`, `3306` | MySQL connection |
+| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `rabesh`, `rabesh`, *(your password)* | MySQL database and user |
+| `FILESYSTEM_DISK` | `public` | Photos are saved in `storage/app/public` |
+| `SESSION_DRIVER` / `CACHE_STORE` / `QUEUE_CONNECTION` | `cookie` / `file` / `sync` | No extra tables or worker process needed |
 | `BROADCAST_CONNECTION` | `reverb` | Live chat and panel notifications |
-| `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` | random strings | Reverb credentials (set by `install:broadcasting`) |
-| `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME` | `localhost`, `8080`, `http` | Where browsers and the app connect |
-| `VITE_REVERB_*` | copies of the values above | Values built into the panel's JavaScript |
-| `CLOUDINARY_URL` | `cloudinary://…` | Photo uploads |
-| `FIREBASE_CREDENTIALS_BASE64` | base64 of the service-account JSON | Sending push notifications |
+| `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` | random strings (set by `install:broadcasting`) | Reverb credentials |
+| `REVERB_SERVER_HOST` / `REVERB_SERVER_PORT` | `0.0.0.0` / `8080` | Where Reverb listens |
+| `REVERB_HOST` / `REVERB_PORT` / `REVERB_SCHEME` | `localhost` / `8080` / `http` | Where the panel connects |
+| `VITE_REVERB_*` | copies of the values above | Built into the panel's JavaScript (run `npm run build` after changing them) |
+| `FIREBASE_CREDENTIALS` | path to the service-account JSON, outside the repository | Sending push notifications |
 | `SMS_DRIVER` | `log` | One-time codes are written to `storage/logs/laravel.log` |
 | `TOKEN_IDLE_MINUTES` | `60` | A session token expires after this long without use |
 | `DEMO_PASSWORD` | *(choose one)* | Password given to all seeded demo accounts |
 
-**Mobile app (`mobile/rabesh_app/env/*.json`)**
+**Mobile app (`mobile\rabesh_app\env\*.json`).** Only the `*.example.json` files are committed.
 
-| Key | Purpose |
-|---|---|
-| `API_URL` | Backend base URL |
-| `WS_HOST`, `WS_PORT`, `WS_SCHEME`, `WS_KEY` | Reverb WebSocket connection for the live chat |
-
-The `env/*.json` files are ignored by Git; only the `*.example.json` files are committed.
+| Key | Emulator | Real phone |
+|---|---|---|
+| `API_URL` | `http://10.0.2.2:8000` | `http://<laptop-IP>:8000` |
+| `WS_HOST` | `10.0.2.2` | `<laptop-IP>` |
+| `WS_PORT` / `WS_SCHEME` | `8080` / `ws` | `8080` / `ws` |
+| `WS_KEY` | `REVERB_APP_KEY` | `REVERB_APP_KEY` |
 
 ## Demo accounts
 
@@ -393,37 +400,40 @@ The `env/*.json` files are ignored by Git; only the `*.example.json` files are c
 | Merchant | `0910000004` | Pending verification | Web panel (shows how the pending state works) |
 | Administrator | `0910000005` | Active | Web panel |
 
-The seeders also load about 15 part categories, the vehicle reference data (`backend/database/seeders/data/vehicles.csv`) and about 40 sample parts.
+The seeders also load about 15 part categories, the vehicle reference data (`backend/database/seeders/data/vehicles.csv`) and about 40 sample parts with photos.
 
 ## Running the tests
 
-```bash
-# Backend: feature tests (uses the database in backend/.env.testing)
+```powershell
+# Backend: feature tests (uses the rabesh_test database)
 cd backend
 php artisan test
 
 # Mobile: static analysis and widget tests
-cd mobile/rabesh_app
+cd mobile\rabesh_app
 flutter analyze
 flutter test
 ```
 
 GitHub Actions runs both suites on every pull request. The manual test cases (TC-01 to TC-12, one per use case, in both languages) and their results are in [`docs/testing/`](docs/testing/).
 
-## Deployment
+## Backups
 
-The backend and panel are deployed from **Rabesh-Dashboard** to **Render** as a Docker web service. They use **TiDB Cloud Starter** as the database and **Cloudinary** for photos.
+```powershell
+.\scripts\backup-db.ps1
+```
 
-- Every push to `main` deploys automatically. Database migrations run on every start.
-- Health check: `GET /health` returns `{"status":"ok","db":"ok"}`.
-- **Warm-up:** the service sleeps after about 15 minutes without traffic, and the first request then takes about a minute. Open `/health` a few minutes before a demo.
-- The mobile app connects to the deployed backend through `env/render.json` (see [step 6](#6-mobile-app-flutter)). A release APK is attached to each GitHub Release.
+This saves `backups\rabesh-YYYYMMDD-HHmm.sql` and keeps the last 30 files. The `backups\` folder is not committed. To restore a backup into an empty database:
 
-The full steps are in the [Rabesh-Dashboard README](https://github.com/kk0865201-dot/Rabesh-Dashboard#readme).
+```powershell
+cmd /c "mysql -u rabesh -p rabesh < backups\rabesh-20270128-1800.sql"
+```
+
+Photos are not in the database. Back up `backend\storage\app\public` together with the `.sql` file.
 
 ## API reference
 
-- **Interactive documentation:** `https://<your-render-host>/docs` (locally: <http://localhost:8000/docs>), generated by Scribe.
+- **Interactive documentation:** <http://localhost:8000/docs>, generated by Scribe.
 - **Postman collection:** [`docs/api/rabesh.postman_collection.json`](docs/api/rabesh.postman_collection.json)
 
 Conventions:
@@ -439,62 +449,72 @@ Conventions:
 <summary><b>The app can't reach the backend on the emulator</b></summary>
 
 - Use `10.0.2.2`, not `localhost`. Inside the emulator, `localhost` means the emulator itself.
-- Start the backend with `--host=0.0.0.0`.
-- Android blocks plain `http://` by default. The project allows it **only in debug builds**, through `android/app/src/debug/AndroidManifest.xml` (`android:usesCleartextTraffic="true"`).
+- Start Laravel with `--host=0.0.0.0`.
+- The backend uses plain `http://`, which Android blocks by default. The app's manifest allows it (`android:usesCleartextTraffic="true"`). If you created the Flutter project yourself, add that attribute.
+
+</details>
+
+<details>
+<summary><b>Photos show in the browser but not in the app</b></summary>
+
+Run `php artisan storage:link` once. Photo links are built from the address of each request, so check that the app's `API_URL` is the address it really uses (`10.0.2.2` on the emulator).
 
 </details>
 
 <details>
 <summary><b>No push notifications arrive</b></summary>
 
-- The emulator image must include **Google Play** (look for the Play Store icon in the AVD manager).
+- The emulator must use a system image **with Google Play** (it has the Play Store icon in the Device Manager).
 - On Android 13 and later, allow notifications when the app asks.
-- Check that `FIREBASE_CREDENTIALS_BASE64` is set and that the user logged in after Firebase was configured, so the device token was saved.
-- A push that fails to send never blocks an order. Check `storage/logs/laravel.log` for the error.
+- The laptop needs internet access, because Firebase is an online service.
+- Check that `FIREBASE_CREDENTIALS` points to the service-account file, and that the user logged in after Firebase was set up.
+- A push that fails never blocks an order. The error is in `backend\storage\logs\laravel.log`.
 
 </details>
 
 <details>
-<summary><b>The first request to the deployed backend is very slow</b></summary>
+<summary><b>"SQLSTATE[HY000] [2002] No connection could be made"</b></summary>
 
-The Render service was asleep. Wait about a minute, or open `/health` first. See [Deployment](#deployment).
-
-</details>
-
-<details>
-<summary><b>TiDB connection error: SSL or "insecure transport"</b></summary>
-
-TiDB requires TLS. Set `MYSQL_ATTR_SSL_CA` to the CA certificate file: on Render (Linux) it is `/etc/ssl/certs/ca-certificates.crt`; on Windows, use the path shown in TiDB's *Connect* dialog. Also use port `4000`.
-
-</details>
-
-<details>
-<summary><b>The `backend/` folder is empty</b></summary>
-
-The project was cloned without its submodule. Run `git submodule update --init`.
+MySQL isn't running. Start it with `net start MySQL84` (administrator) or from *Services*.
 
 </details>
 
 <details>
 <summary><b>The live chat doesn't update</b></summary>
 
-- Locally, `php artisan reverb:start` must be running in a second terminal.
-- The `WS_*` values in `env/local.json` must match the `REVERB_*` values in `backend/.env`.
+- `php artisan reverb:start --host=0.0.0.0 --port=8080` must be running.
+- `WS_KEY` in the app's `env\*.json` must equal `REVERB_APP_KEY`.
+- After changing any `REVERB_*` value, run `npm run build` again.
+
+</details>
+
+<details>
+<summary><b>The emulator is slow, or the laptop runs out of memory</b></summary>
+
+Close heavy apps (games, Discord, BlueStacks). Use an emulator with 2 GB of RAM, keep Android Studio closed while the emulator runs (start it with `flutter emulators --launch`), or use a real phone.
+
+</details>
+
+<details>
+<summary><b>`composer run dev` fails</b></summary>
+
+It needs the `pcntl` extension, which PHP on Windows doesn't have. Use `scripts\start-dev.ps1` or the separate commands in [Running everything on the laptop](#running-everything-on-the-laptop).
 
 </details>
 
 <details>
 <summary><b>Where is the one-time code for password recovery?</b></summary>
 
-In development, the SMS driver is `log`, so the code is written to `backend/storage/logs/laravel.log`.
+The SMS driver is `log`, so the code is written to `backend\storage\logs\laravel.log`.
 
 </details>
 
 ## Roadmap and out of scope
 
-**In this version:** the 12 use cases of the SRS, in Arabic and English.
+**In this version:** the 12 use cases of the SRS, in Arabic and English, running locally.
 
 **Planned for later** (deliberately out of scope now):
+- Hosting on a server with HTTPS
 - Online payment (only cash on delivery now)
 - Part requests (reverse auction), so customers can ask for parts no merchant has listed
 - Integration with commercial manufacturer parts catalogues
@@ -506,11 +526,12 @@ In development, the SMS driver is `log`, so the code is written to `backend/stor
 
 This is an individual capstone project, but the workflow follows team conventions:
 
-- **Branches:** `main` is always deployable. Work happens on short-lived branches (`feat/vehicle-search`, `fix/order-totals`) merged through pull requests.
+- **Branches:** `main` always works. Work happens on short-lived branches (`feat/vehicle-search`, `fix/order-totals`) merged through pull requests.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(orders): split mixed cart per merchant (FR-6.4)`.
-- **Issues:** one issue per use case or task, tracked on the GitHub Projects board, with one milestone per phase.
-- **Translations:** every new text is added to **both** `app_ar.arb` and `app_en.arb` (app) or `lang/ar` and `lang/en` (panel) in the same commit.
+- **Issues:** one issue per use case or task, on the GitHub Projects board, with one milestone per phase.
+- **Translations:** every new text goes into **both** `app_ar.arb` and `app_en.arb` (app), or `lang/ar` and `lang/en` (panel), in the same commit.
 - **Layouts:** use *start* and *end*, never left and right, so screens work in both directions. See [`docs/design-system.md`](docs/design-system.md).
+- **Secrets:** `.env` files, `env/*.json`, `google-services.json` and the Firebase service-account file are never committed.
 
 ## License
 
