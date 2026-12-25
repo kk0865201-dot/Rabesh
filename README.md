@@ -181,7 +181,7 @@ flowchart TD
 
 The server checks the role on every request, and the app's router also blocks one role from opening the other role's screens.
 
-The design diagrams from Milestone 3 (class diagram, ERD, sequence, activity, component and deployment diagrams) are in [`docs/diagrams/`](docs/diagrams/).
+The design diagrams from Milestone 3 (class diagram, ERD, sequence, activity, component and deployment diagrams) are in [`docs/diagrams/`](docs/diagrams/). The deployment diagram shows a separate application server; in this project the laptop plays that role.
 
 ## Tech stack
 
@@ -210,7 +210,7 @@ Rabesh/
 │   ├── start-dev.ps1      ← starts MySQL check, Laravel, Reverb and the emulator
 │   └── backup-db.ps1      ← dumps the database into backups/
 ├── docs/
-│   ├── milestones/        ← Milestone 1, 2 and 3 documents
+│   ├── milestones/        ← milestone documents (not published yet)
 │   ├── diagrams/          ← UML and ERD images
 │   ├── api/               ← Postman collection
 │   ├── testing/           ← test cases, test report, end-to-end script
@@ -235,7 +235,7 @@ Rabesh/
 | **Git** | 2.40 or later | Version control | [git-scm.com](https://git-scm.com/) |
 | **Firebase CLI** and **FlutterFire CLI** | latest | Connecting the app to Firebase | `npm install -g firebase-tools`, then `dart pub global activate flutterfire_cli` |
 | HeidiSQL *(optional)* | latest | Viewing the database | [heidisql.com](https://www.heidisql.com/) |
-| VS Code *(recommended)* | latest | Editor. Extensions: Flutter, Dart, Laravel, PHP Intelephense, Tailwind CSS IntelliSense | [code.visualstudio.com](https://code.visualstudio.com/) |
+| VS Code *(recommended)* | latest | Editor | [code.visualstudio.com](https://code.visualstudio.com/) |
 
 Then run:
 
@@ -373,7 +373,7 @@ Open the **merchant panel** at <http://localhost:8000/merchant> and the **admin 
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `rabesh`, `rabesh`, *(your password)* | MySQL database and user |
 | `FILESYSTEM_DISK` | `public` | Photos are saved in `storage/app/public` |
 | `SESSION_DRIVER` / `CACHE_STORE` / `QUEUE_CONNECTION` | `file` / `file` / `sync` | No extra tables or worker process needed |
-| `BROADCAST_CONNECTION` | `reverb` | Live chat and panel notifications |
+| `BROADCAST_CONNECTION` | `log` now, `reverb` from Phase 5 | Live chat and panel notifications |
 | `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` | random strings (set by `install:broadcasting`) | Reverb credentials |
 | `REVERB_SERVER_HOST` / `REVERB_SERVER_PORT` | `0.0.0.0` / `8080` | Where Reverb listens |
 | `REVERB_HOST` / `REVERB_PORT` / `REVERB_SCHEME` | `localhost` / `8080` / `http` | Where the panel connects |
@@ -420,7 +420,7 @@ flutter analyze
 flutter test
 ```
 
-GitHub Actions runs both suites on every pull request. The manual test cases (TC-01 to TC-12, one per use case, in both languages) and their results are in [`docs/testing/`](docs/testing/).
+GitHub Actions runs both suites on every pull request. The manual test cases (TC-01 to TC-12, one per use case, in both languages) and their results will be in [`docs/testing/`](docs/testing/) (from Phase 5).
 
 ## Backups
 
@@ -431,7 +431,7 @@ GitHub Actions runs both suites on every pull request. The manual test cases (TC
 This saves `backups\rabesh-YYYYMMDD-HHmm.sql`, using the database settings in `backend\.env`, and keeps the last 30 files. The script's header shows how to run it every day with Task Scheduler. The `backups\` folder is not committed. To restore a backup into an empty database:
 
 ```powershell
-cmd /c "mysql -u rabesh -p rabesh < backups\rabesh-20270128-1800.sql"
+cmd /c "mysql -u rabesh -p rabesh < backups\rabesh-YYYYMMDD-HHmm.sql"
 ```
 
 Photos are not in the database. Back up `backend\storage\app\public` together with the `.sql` file.
@@ -543,9 +543,7 @@ The SMS driver is `log`, so the code is written to `backend\storage\logs\laravel
 **In this version:** the 12 use cases of the SRS, in Arabic and English, running locally.
 
 **Planned for later** (deliberately out of scope now):
-- Hosting on a server with HTTPS
 - Online payment (only cash on delivery now)
-- Part requests (reverse auction), so customers can ask for parts no merchant has listed
 - Integration with commercial manufacturer parts catalogues
 - Returns and warranty handling after delivery
 - Multi-stop route planning for drivers
