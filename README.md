@@ -181,7 +181,7 @@ flowchart TD
 
 The server checks the role on every request, and the app's router also blocks one role from opening the other role's screens.
 
-The design diagrams from Milestone 3 (class diagram, ERD, sequence, activity, component and deployment diagrams) are in [`docs/diagrams/`](docs/diagrams/). The deployment diagram shows a separate application server; in this project the laptop plays that role.
+The design diagrams from Milestone 3 (class diagram, ERD, sequence, activity, component and deployment diagrams) are in [`docs/diagrams/`](docs/diagrams/). The deployment diagram shows the local setup: the whole system on one laptop.
 
 ## Tech stack
 

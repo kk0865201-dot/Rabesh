@@ -6,7 +6,7 @@ The 14 domain tables of the Rabesh database, as in Milestone 3 (Figure 3.7). The
 - Every table also has `created_at` and `updated_at`.
 - Soft delete (`deleted_at`) exists only on `users` and `parts`.
 - Money is `DECIMAL(10,3)` Libyan dinars in the database. The API sends whole dirhams (1 LYD = 1000).
-- One column is **added to the Milestone 3 ERD**: `users.locale`, for notifications in the user's language.
+- `users.locale` holds the user's interface language, so notifications are written in it.
 
 The database also holds two framework tables, `personal_access_tokens` (login tokens) and `migrations`.
 
@@ -25,7 +25,7 @@ One table for all four roles (single-table inheritance).
 | `password` | VARCHAR(255) | NN | Hashed |
 | `city` | VARCHAR(60) | NN | |
 | `status` | ENUM `active`, `pending`, `suspended` | NN | Merchants start `pending` |
-| `locale` | VARCHAR(5) | NN, default `ar` | Added: `ar` or `en` |
+| `locale` | VARCHAR(5) | NN, default `ar` | `ar` or `en` |
 | `delivery_address` | VARCHAR(255) | | Customer's address; merchant's pickup address |
 | `store_name` | VARCHAR(120) | | Merchants |
 | `commercial_reg_no` | VARCHAR(40) | UQ | Merchants |
